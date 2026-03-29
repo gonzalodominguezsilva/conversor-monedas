@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>100 cambios de monedas y sus contrarios</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #e5e7eb;
+    }
+
+    .app {
+      background: #020617;
+      border-radius: 16px;
+      padding: 24px 28px;
+      max-width: 900px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      border: 1px solid #1f2937;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+      color: #f9fafb;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 0.8fr;
+      gap: 16px;
+      margin-bottom: 18px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      color: #9ca3af;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
+      background: #020617;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #f9fafb;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(34, 197, 94, 0.35);
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.1s;
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 14px 26px rgba(34, 197, 94, 0.45);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 16px rgba(34, 197, 94, 0.35);
+    }
+
+    .result {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #020617;
+      border: 1px solid #1f2937;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .result-main {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .rate-info {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .list-container {
+      margin-top: 18px;
+      border-radius: 12px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      max-height: 260px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .list-header {
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .list-header strong {
+      color: #e5e7eb;
+    }
+
+    .pairs {
+      overflow-y: auto;
+      padding: 6px 0;
+      scrollbar-width: thin;
+      scrollbar-color: #4b5563 #020617;
+    }
+
+    .pairs::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .pairs::-webkit-scrollbar-track {
+      background: #020617;
+    }
+
+    .pairs::-webkit-scrollbar-thumb {
+      background: #4b5563;
+      border-radius: 999px;
+    }
+
+    .pair-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .pair-row:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .pair-row span.code {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .pair-row span.rate {
+      color: #22c55e;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        margin: 16px;
+        padding: 18px 16px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .list-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Conversor con 100 cambios de monedas y sus contrarios</h1>
+    <p class="subtitle">
+      Tasas fijas de ejemplo. Elige dos monedas, escribe un importe y convierte en ambos sentidos.
+    </p>
+
+    <div class="grid">
+      <div>
+        <label for="amount">Cantidad</label>
+        <input type="number" id="amount" value="100" min="0" step="0.01" />
+      </div>
+
+      <div>
+        <label>De → A</label>
+        <div style="display:flex; gap:8px;">
+          <select id="from"></select>
+          <select id="to"></select>
+        </div>
+      </div>
+
+      <div>
+        <button id="convert">Convertir</button>
+      </div>
+    </div>
+
+    <div class="result" id="result">
+      <span class="result-main">Introduce una cantidad y pulsa “Convertir”.</span>
+      <span class="rate-info"></span>
+    </div>
+
+    <div class="list-container">
+      <div class="list-header">
+        <span><strong>100 cambios directos + 100 contrarios</strong> (200 direcciones en total)</span>
+        <span>Basado en 20 monedas con tasas relativas a EUR.</span>
+      </div>
+      <div class="pairs" id="pairs"></div>
+    </div>
+  </div>
+
+  <script>
+    // Tasas de ejemplo relativas a EUR (1 EUR = rate * MONEDA)
+    const rates = {
+      EUR: 1,
+      USD: 1.08,
+      GBP: 0.86,
+      JPY: 162.5,
+      CHF: 0.96,
+      CAD: 1.47,
+      AUD: 1.63,
+      NZD: 1.78,
+      MXN: 19.5,
+      BRL: 5.4,
+      ARS: 950,
+      CLP: 1000,
+      COP: 4300,
+      CNY: 7.8,
+      INR: 89,
+      RUB: 100,
+      ZAR: 20,
+      TRY: 35,
+      SEK: 11.3,
+      NOK: 11.5
+    };
+
+    const currencyNames = {
+      EUR: "Euro",
+      USD: "Dólar USA",
+      GBP: "Libra esterlina",
+      JPY: "Yen japonés",
+      CHF: "Franco suizo",
+      CAD: "Dólar canadiense",
+      AUD: "Dólar australiano",
+      NZD: "Dólar neozelandés",
+      MXN: "Peso mexicano",
+      BRL: "Real brasileño",
+      ARS: "Peso argentino",
+      CLP: "Peso chileno",
+      COP: "Peso colombiano",
+      CNY: "Yuan chino",
+      INR: "Rupia india",
+      RUB: "Rublo ruso",
+      ZAR: "Rand sudafricano",
+      TRY: "Lira turca",
+      SEK: "Corona sueca",
+      NOK: "Corona noruega"
+    };
+
+    const fromSelect = document.getElementById("from");
+    const toSelect = document.getElementById("to");
+    const amountInput = document.getElementById("amount");
+    const resultDiv = document.getElementById("result");
+    const resultMain = resultDiv.querySelector(".result-main");
+    const rateInfo = resultDiv.querySelector(".rate-info");
+    const pairsDiv = document.getElementById("pairs");
+    const convertBtn = document.getElementById("convert");
+
+    const codes = Object.keys(rates);
+
+    // Rellenar selects
+    function fillSelects() {
+      codes.forEach((code, index) => {
+        const option1 = document.createElement("option");
+        option1.value = code;
+        option1.textContent = `${code} - ${currencyNames[code]}`;
+        fromSelect.appendChild(option1);
+
+        const option2 = document.createElement("option");
+        option2.value = code;
+        option2.textContent = `${code} - ${currencyNames[code]}`;
+        toSelect.appendChild(option2);
+      });
+
+      fromSelect.value = "EUR";
+      toSelect.value = "USD";
+    }
+
+    // Crear 100 pares directos y sus contrarios (200 filas)
+    function buildPairsList() {
+      const pairs = [];
+      // Generamos pares únicos (i < j) hasta tener 100
+      for (let i = 0; i < codes.length; i++) {
+        for (let j = i + 1; j < codes.length; j++) {
+          if (pairs.length >= 100) break;
+          pairs.push([codes[i], codes[j]]);
+        }
+        if (pairs.length >= 100) break;
+      }
+
+      pairsDiv.innerHTML = "";
+
+      pairs.forEach(([a, b]) => {
+        const rateAB = (rates[b] / rates[a]).toFixed(4);
+        const rateBA = (rates[a] / rates[b]).toFixed(4);
+
+        const row1 = document.createElement("div");
+        row1.className = "pair-row";
+        row1.innerHTML = `
+          <span class="code">1 ${a} → ${b}</span>
+          <span class="rate">${rateAB}</span>
+        `;
+
+        const row2 = document.createElement("div");
+        row2.className = "pair-row";
+        row2.innerHTML = `
+          <span class="code">1 ${b} → ${a}</span>
+          <span class="rate">${rateBA}</span>
+        `;
+
+        pairsDiv.appendChild(row1);
+        pairsDiv.appendChild(row2);
+      });
+    }
+
+    function convert() {
+      const amount = parseFloat(amountInput.value);
+      const from = fromSelect.value;
+      const to = toSelect.value;
+
+      if (isNaN(amount) || amount < 0) {
+        resultMain.textContent = "Introduce una cantidad válida mayor o igual que 0.";
+        rateInfo.textContent = "";
+        return;
+      }
+
+      if (from === to) {
+        resultMain.textContent = "Las dos monedas son iguales, el resultado es la misma cantidad.";
+        rateInfo.textContent = "";
+        return;
+      }
+
+      const rate = rates[to] / rates[from];
+      const inverse = 1 / rate;
+      const converted = amount * rate;
+
+      resultMain.textContent = `${amount.toFixed(2)} ${from} = ${converted.toFixed(2)} ${to}`;
+      rateInfo.textContent = `1 ${from} = ${rate.toFixed(4)} ${to} · 1 ${to} = ${inverse.toFixed(4)} ${from}`;
+    }
+
+    convertBtn.addEventListener("click", convert);
+    amountInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") convert();
+    });
+
+    fillSelects();
+    buildPairsList();
+  </script>
+</body>
+</html>
